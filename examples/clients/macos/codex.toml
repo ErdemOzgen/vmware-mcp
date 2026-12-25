@@ -1,0 +1,3 @@
+[mcp_servers.vmcontrol]
+command = '/Users/operator/vmcontrol/.venv/bin/vmcontrol'
+args = ["serve", "--demo", "--client", "codex"]

@@ -1,0 +1,19 @@
+{
+  "clients": {
+    "codex": {
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "grants": {"lab-e738": "observe"}
+    }
+  },
+  "targets": {
+    "lab-e738": {
+      "label": "Disposable inventory",
+      "provider": "workstation",
+      "instance": "local-4df0",
+      "uuid": "579b2ba2-832a-4af3-b411-cdb79f4c778c",
+      "vmx": "/home/operator/vms/inventory/inventory.vmx",
+      "vmrun": "/usr/bin/vmrun",
+      "backend": "none"
+    }
+  }
+}

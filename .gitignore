@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+*.sqlite*
+*.pem
+*.key
+.env
+build/
+dist/
+.tools/
+VMware_Background_Control_MCP_Prompt.md

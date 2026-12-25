@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "vmcontrol": {
+      "type": "stdio",
+      "command": "C:\\lab\\vmcontrol\\.venv\\Scripts\\vmcontrol.exe",
+      "args": [
+        "serve",
+        "--demo",
+        "--client",
+        "claude-code"
+      ]
+    }
+  }
+}

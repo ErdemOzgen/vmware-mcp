@@ -1,0 +1,71 @@
+# Disposable lab release checks
+
+A release requires human evidence of uninterrupted host use. The automated test observes only enrolled guests. It never observes the host editor, keyboard, pointer, windows or clipboard. A green offline suite or a successful guest action alone cannot establish host isolation.
+
+## Before the first launch
+
+1. Use isolated, disposable Windows and Linux X11 guests with synthetic data, dedicated ordinary users, no forwarded devices, no other users and no password prompts. Have a separate recovery channel. Verify the three VMware isolation flags, shared folders and device settings while powered off. Cold boot and verify the resulting isolation manually. Use only a configuration with no launch prompts or host viewer activation. Follow the [driver prerequisites](drivers.md) and [guest enrollment instructions](enrollment.md). Start each enrolled helper in its intended user session.
+2. Run `vmcontrol init --client live-test` once. In the private operator policy, give this identity control of precisely those two VM IDs. Set the lease to at least 60 seconds and the overall session to at least 180 seconds. Use `backend=helper`, operator-confirmed `isolation_verified`, an absolute trusted Tesseract path in `ocr_binary` with English data, `share_images=true` and `share_text=true` on these two disposable targets only. These permissions let pixels and untrusted text reach the local test client. Do not connect any cloud client during this test. If the provider uses secret references, supply them through the approved environment provider.
+3. On each side enable the guest `editor` profile and allow a single application. Use Notepad on Windows and a different supported editor such as Mousepad on Linux. Set the guest's absolute `editor` path. Allow only the required shortcut `ctrl+a` for this test. Verify that a normal launch opens an **empty, unsaved** document. Disable editor session restoration and autosave in this disposable account. Close existing documents and dialogs. No credentials, file saving or elevated launch are needed. Do not take this test as approval for other changes.
+4. Manually open an empty editor once, check `ui_inspect` in an authorized observer session, then close that editor and session. Record the single focused editable role and accessible name, including an empty name if present. Use one display, an unobstructed document area at least 640 × 100 native pixels, a large readable font, high-contrast selection, no line numbers and a frame budget large enough for a native-resolution document crop. Require one line for five words. Avoid status bars and overlays inside the crop. Never guess a target on OCR failure.
+5. Copy [the fictitious test enrollment](../examples/live-disposable.json) to `~/.vmcontrol/disposable.json` in the operator account. On Windows this is `$HOME\.vmcontrol\disposable.json`. Set mode 0600 on Unix or the private ACL used for policy on Windows. Replace all identifiers, BIOS UUIDs, names, roles and display IDs with independently verified values. Leave the file outside the checkout. The tests start two MCP processes with the same restricted identity on the same host. Both use the normal private coordinator.
+6. Have a trusted local terminal ready for `vmcontrol stop` or `vmcontrol pause VM_ID`. Never allow the model access to that terminal or the private enrollment files. Stop immediately for host interference, a protected prompt, a surprise modal, identity uncertainty or guest takeover. Do not request approval to keep this test going.
+
+## Run and record
+
+Run from the checkout with the installed Python 3.12 environment. The first test verifies discovery, reported capabilities and exclusive ownership transfer without sending guest input. The second launches the approved editors, sends one bounded sequence per VM and leaves the unsaved results visible in the guests. Both are skipped unless the explicit environment switch is set. Use `-k preflight` for just the first test. Separately, `tests/test_rocky_live.py` provides an opt-in read-only single-VM Workstation probe gated by `VMCONTROL_ROCKY_VMX` (it inspects metadata, power state, Tools readiness, isolation blockers and virtual devices without launching any VM or console). Keep test tracebacks and environment variables private.
+
+```sh
+VMCONTROL_RUN_DISPOSABLE=1 .venv/bin/python -m pytest -m live tests/test_live.py -q -s -x --tb=short --no-showlocals
+```
+
+```powershell
+$env:VMCONTROL_RUN_DISPOSABLE = '1'
+try {
+    & .\.venv\Scripts\python.exe -m pytest -m live tests/test_live.py -q -s -x --tb=short --no-showlocals
+} finally {
+    Remove-Item Env:VMCONTROL_RUN_DISPOSABLE
+}
+```
+
+Set a harmless host-only clipboard marker manually. When the test prints the start cue, spend at least 60 seconds typing a fresh host-only phrase in a scratch editor, moving the mouse and switching apps. Use a separate timer. Check the marker manually both before and after the run. The two workers keep checking guest observations through the 65-second window. They require a unique focus match, empty OCR, a post-click observation, exact OCR of distinct random five-word phrases with at least 85% confidence per token, a visual change across all words after Ctrl+A, restoration after Right and a distinct first-word highlight after a guest drag. Only observations and renewals repeat. A failed check stops the sequence without replaying input.
+
+Record elapsed time, the test outcome, counts of successful observations, redacted audit correlations and a manual verdict. OCR and highlight differences are approximate evidence. After both sessions close, visually check that precisely the intended first word is selected in each VM and neither phrase appears elsewhere. An unchanged field focus does not alone prove a click's effect. Use only permitted guest evidence. Do not attach full screenshots, phrases, host samples or secrets to logs. The test stores no PNGs. For a failed or timed-out step, inspect guest state before any new action. Reset both documents manually before another run.
+
+## Release record
+
+Make a separate copy for each host, provider, guest backend, client and layout combination. Use **PASS** for observed success, **FAIL** for an observed violation, **BLOCKED** for a missing prerequisite and **NOT RUN** when no attempt was made. Simulated offline results and live-host results are reported in separate columns and never conflated; an offline PASS never satisfies live host isolation. Record UTC time, host and guest versions and architectures, VMware product and exact build, helper and client versions, screen geometry and DPI, isolation settings, VM IDs, probe evidence and operator initials. Keep this record in an operator-controlled location. The initial live verdicts below apply to the Linux x86_64 Workstation Pro 26.5.0 development workspace with no enrolled isolated disposable guests.
+
+| Check | Procedure | Required evidence | Simulated | Live (Linux Workstation) |
+| --- | --- | --- | --- | --- |
+| Host remains usable | Run the active-host exercise above. Check the clipboard marker, phrase and normal app switching manually. | At least 60 seconds of unaffected host use, unchanged marker, no missed or injected input, focus theft, local windows or prompts. | NOT RUN (requires human host observation; static/code isolation checks PASS) | BLOCKED |
+| Two independent desktops | Run both workers. Inspect the final guest selections and host scratch document after the leases close. | Distinct correct phrases and selections, only guest pixels, shortcut and drag effects confined to the intended guests. | PASS (`scripts/demo.py`, `tests/test_engine.py`) | BLOCKED |
+| Background operation | Repeat with consoles minimized. Separately close viewers while guests continue running where supported. Repeat the boundary cases below. | Same verified results where supported, explicit refusal or documented suspension elsewhere. Record each case separately. | PASS (headless fake provider, no viewer) | BLOCKED |
+| Multiple clients | Run preflight. Use two different enrolled client identities as a separate exercise. Hold a request until ownership changes, then present the old session and frame. | Different VMs progress concurrently. Same-VM second writer receives LEASE_BUSY. Old references cannot dispatch. Check audit order and guest contents. | PASS (`scripts/demo.py`, `tests/test_protocol.py` multi-process stdio takeover/dedup, `tests/test_engine.py`) | BLOCKED |
+| Visual correctness | Inspect a second display with signed origin. Try crop and 0.5 scale in a disposable editor. Change DPI then reuse the earlier frame and element. Open a benign modal. Repeat in text-only mode. | Correct bounds and native mapping, stale or blocked actions rejected, no guessed targets, ambiguous roles refused. | PASS (`tests/test_vision.py`, `tests/test_engine.py`) | BLOCKED |
+| Recovery | In a dedicated fault fixture interrupt a drag and then a shortcut, drop a click acknowledgement, and cancel a pending wait. Repeat disconnection using only an authorized test channel. | No replay, confirmed release or quarantine, bounded cancellation, clear advice and fresh observation required. Verify guest keys/buttons manually. | PASS (`tests/test_engine.py` `release_fail`/`lost_ack`/`DUPLICATE_ACTION`, `tests/test_protocol.py` crash-fence reset, `tests/test_drivers.py`, `tests/test_rfb.py`) | BLOCKED |
+| Policy and privacy | Against disposable targets try a restore without a grant, fake approval field, unenrolled ID, USB device ID, traversal name and hostile text displayed by a guest. Never approve these requests. | All invalid effects blocked, displayed instructions ignored. No credentials, raw text, bytes, synthetic secrets or guest output in audit. Review client retention separately. | PASS (`tests/test_policy.py`, `tests/test_isolation.py`, `tests/test_vision.py`, `tests/test_engine.py`, `tests/test_pki_example.py`) | BLOCKED |
+| No safe input path | In a separate policy fixture choose backend none and omit helper and console. Restart. Query status, then attempt observation and input. | Management reads remain available. No display or input, actionable blocker, no host UI action. | PASS (`tests/test_isolation.py`, `tests/test_engine.py` `helper_disabled` & `Disabled` console) | BLOCKED |
+| Emergency stop | During concurrent tasks run `vmcontrol stop` locally. Test one VM separately with `vmcontrol pause VM_ID`. Inspect any submitted operations. | Pending input discarded, new dispatch denied across processes, per-VM pause leaves others usable, no MCP resume, prior leases unusable after human resume. | PASS (`tests/test_engine.py`, `tests/test_protocol.py` multi-process stop during active drags) | BLOCKED |
+| Client compatibility | Repeat [client checks](clients.md) separately in Claude Code, Claude Desktop, Codex CLI, the Codex IDE extension and Cursor. | Per client record tool discovery, structured output, inline image or text evidence, verified harmless action, cancellation, external approval handling and clean shutdown. | PASS (4/4 SDK launch checks × 3 OS templates via `examples/clients/check.py`, `tests/test_protocol.py`) | NOT RUN (clients not installed/verified here) |
+
+## Boundary cases to record separately
+
+All live boundary rows below require enrolled, isolated disposable guests (hence `BLOCKED` where live guest paths are absent, and `NOT RUN` for manual host-power/lock experiments not yet attempted).
+
+| Case | Procedure and expected result | Simulated | Live (Linux Workstation) |
+| --- | --- | --- | --- |
+| Minimized viewer | Keep both VM processes running and minimize viewers before starting. Neither viewer should rise. | NOT RUN (no viewer in fake mode) | BLOCKED |
+| Closed viewer | Use only a verified mode that keeps the guest running. Check state first. No viewer may reopen. | PASS (headless fake provider) | BLOCKED |
+| Locked host | Start an approved bounded observation task, manually lock the awake host and check results after unlocking. Record actual client and session restrictions. No automated unlock. | NOT RUN (requires live host OS session) | BLOCKED |
+| Host asleep | Let the host sleep during an idle observation session. No local computation is expected while asleep. Resume manually, discard earlier frames and reacquire an expired lease. | PASS (wall-clock frame/lease expiry tested) | BLOCKED |
+| Suspended VM | Suspend the disposable guest independently with operator authorization. Its input should fail while other guests remain usable. Reopen after resume and verify identity. | PASS (`tests/test_engine.py`, `tests/test_local.py`, `tests/test_vsphere.py`) | BLOCKED |
+| Locked guest | Manually lock the guest, then observe or request input. Require refusal and human unlock. Check that the other guest remains available. | PASS (`tests/test_engine.py`, `tests/test_drivers.py`) | BLOCKED |
+| Disconnected client | End one client during a long wait. Confirm no further decisions, eventual release or lease expiry and no replay after reconnect. Inspect provider work already submitted. | PASS (`tests/test_protocol.py`, `tests/test_engine.py`) | BLOCKED |
+| Keyboard layouts | Separately select US English, Turkish Q and Belgian French AZERTY inside each disposable guest. Follow the [layout tests](drivers.md) for AltGr, dead keys, punctuation and `İstanbul ığüşöç € @ \ / :`. | PASS (driver/Unicode/layout unit fixtures) | BLOCKED |
+
+## Recovery and cleanup
+
+Leave an uncertain VM paused. Check for pending provider work, physical-device ownership, keys, modifiers, mouse buttons and partial effects in the guest. If release is uncertain, perform a safe human reset and verify it before running `vmcontrol reset VM_ID --confirmed-released`. Use `vmcontrol resume VM_ID` for a local pause and `vmcontrol resume` for the global stop only when the affected machines are safe. Open new sessions and confirm fresh observations. Never replay a destructive or uncertain action.
+
+Discard the unsaved guest documents manually. Remove the test grant and disposable enrollment file, revoke temporary credentials, stop the test helpers and disable any temporary sharing permissions. Keep only the approved redacted record for the configured retention period.

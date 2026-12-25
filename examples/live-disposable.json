@@ -1,0 +1,16 @@
+{
+  "windows": {
+    "vm_id": "lab-win-01",
+    "uuid": "ec37e2d4-0b07-472b-8e4a-31f9933ef940",
+    "display_id": "display-0",
+    "role": "document",
+    "name": "Text editor"
+  },
+  "linux": {
+    "vm_id": "lab-linux-01",
+    "uuid": "7985f368-e637-4666-bce1-39d6c75e8ccf",
+    "display_id": "display-0",
+    "role": "text",
+    "name": ""
+  }
+}

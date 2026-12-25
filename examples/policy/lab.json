@@ -1,0 +1,75 @@
+{
+  "lease_seconds": 120,
+  "session_seconds": 900,
+  "retention_days": 3,
+  "clients": {
+    "codex": {
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "grants": {"lab-349b": "control", "lab-52c1": "control"}
+    },
+    "cursor": {
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "grants": {"lab-349b": "observe", "lab-52c1": "control"}
+    }
+  },
+  "targets": {
+    "lab-349b": {
+      "label": "Disposable Windows editor",
+      "provider": "workstation",
+      "instance": "local-4df0",
+      "uuid": "579b2ba2-832a-4af3-b411-cdb79f4c778c",
+      "vmx": "/home/operator/vms/win/lab.vmx",
+      "vmrun": "/usr/bin/vmrun",
+      "isolation_verified": false,
+      "headless_verified": false,
+      "backend": "helper",
+      "apps": ["notepad.exe"],
+      "invokes": [],
+      "profiles": ["editor","system"],
+      "shortcuts": ["ctrl+a","ctrl+left","ctrl+right"],
+      "share_images": false,
+      "share_text": false,
+      "retain_evidence": false,
+      "helper": {
+        "host": "192.168.233.11",
+        "port": 45430,
+        "ca": "/home/operator/.vmcontrol/pair-win/host/ca.pem",
+        "cert": "/home/operator/.vmcontrol/pair-win/host/identity.pem",
+        "key": "/home/operator/.vmcontrol/pair-win/host/identity.key",
+        "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+        "server_name": "win.invalid",
+        "session": "1",
+        "displays": ["display-0"]
+      }
+    },
+    "lab-52c1": {
+      "label": "Disposable Linux X11 editor",
+      "provider": "workstation",
+      "instance": "local-4df0",
+      "uuid": "48cba3be-f1cf-4de5-b610-81f65464f123",
+      "vmx": "/home/operator/vms/linux/lab.vmx",
+      "vmrun": "/usr/bin/vmrun",
+      "isolation_verified": false,
+      "headless_verified": false,
+      "backend": "helper",
+      "apps": ["mousepad"],
+      "invokes": [],
+      "profiles": ["editor","system"],
+      "shortcuts": ["ctrl+a","ctrl+left","ctrl+right"],
+      "share_images": false,
+      "share_text": false,
+      "retain_evidence": false,
+      "helper": {
+        "host": "192.168.233.10",
+        "port": 45430,
+        "ca": "/home/operator/.vmcontrol/pair-linux/host/ca.pem",
+        "cert": "/home/operator/.vmcontrol/pair-linux/host/identity.pem",
+        "key": "/home/operator/.vmcontrol/pair-linux/host/identity.key",
+        "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+        "server_name": "linux.invalid",
+        "session": "2",
+        "displays": ["display-0"]
+      }
+    }
+  }
+}

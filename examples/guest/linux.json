@@ -1,0 +1,18 @@
+{
+  "uuid": "48cba3be-f1cf-4de5-b610-81f65464f123",
+  "host": "192.168.233.10",
+  "port": 45430,
+  "ca": "/home/lab/.vmcontrol-guest/ca.pem",
+  "cert": "/home/lab/.vmcontrol-guest/identity.pem",
+  "key": "/home/lab/.vmcontrol-guest/identity.key",
+  "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+  "session": "2",
+  "display": ":0",
+  "displays": ["display-0"],
+  "apps": ["mousepad"],
+  "editor": "/usr/bin/mousepad",
+  "profiles": ["editor", "system", "ldap_status"],
+  "services": ["slapd"],
+  "staging": "/home/lab/.vmcontrol-stage",
+  "files": ["example.txt"]
+}

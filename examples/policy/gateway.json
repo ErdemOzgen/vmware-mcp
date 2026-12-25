@@ -1,0 +1,8 @@
+{
+  "host": "192.168.233.5",
+  "port": 7443,
+  "authority": "admin.lab.invalid:7443",
+  "origin": "https://client.lab.invalid",
+  "cert": "/home/operator/.vmcontrol/gateway-chain.pem",
+  "key": "/home/operator/.vmcontrol/gateway.key"
+}
